@@ -27,6 +27,13 @@ class PhotoIo {
     return file?.readAsBytes();
   }
 
+  /// The picture a picker returned after Android had closed the app.
+  Future<Uint8List?> retrieveLost() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return null;
+    final response = await ImagePicker().retrieveLostData();
+    return response.file?.readAsBytes();
+  }
+
   /// Decodes with the platform codecs, no longer than [photoSize].
   Future<RgbaImage> decode(Uint8List encoded) async {
     final buffer = await ui.ImmutableBuffer.fromUint8List(encoded);

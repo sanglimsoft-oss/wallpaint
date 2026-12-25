@@ -30,6 +30,9 @@ class _FakeIo extends PhotoIo {
   Future<Uint8List?> pick({required bool camera}) async => _png;
 
   @override
+  Future<Uint8List?> retrieveLost() async => null;
+
+  @override
   Future<RgbaImage> decode(Uint8List encoded) async =>
       RgbaImage(40, 30, Uint8List(40 * 30 * 4)..fillRange(0, 40 * 30 * 4, 200));
 
@@ -133,6 +136,32 @@ void main() {
     await tester.tap(find.text('Save painted photo'));
     await wait(tester);
     expect(io.saved, hasLength(1));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('saved areas come back after a restart', (tester) async {
+    final store = _MemoryStore();
+    await start(tester, store, _FakeIo());
+    await tester.tap(find.text('Choose photo'));
+    await wait(tester);
+    await tester.tap(find.byKey(const Key('photo')));
+    await wait(tester);
+
+    await tester.pumpWidget(const SizedBox());
+    await start(tester, store, _FakeIo());
+    await tester.tap(find.byKey(const ValueKey('1')));
+    await wait(tester);
+    expect(find.text('Area 1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('damaged areas still open the photo', (tester) async {
+    final store = _MemoryStore()..projects['1'] = '{"version":1';
+    await start(tester, store, _FakeIo());
+    await tester.tap(find.byKey(const ValueKey('1')));
+    await wait(tester);
+    expect(find.byKey(const Key('photo')), findsOneWidget);
+    expect(find.textContaining('damaged'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

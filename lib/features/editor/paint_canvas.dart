@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wallpaint_core/wallpaint_core.dart';
@@ -50,6 +51,8 @@ class _PaintCanvasState extends ConsumerState<PaintCanvas> {
               return GestureDetector(
                 key: const Key('photo'),
                 behavior: HitTestBehavior.opaque,
+                // A stroke starts where the finger landed, not after the slop.
+                dragStartBehavior: DragStartBehavior.down,
                 onTapUp: tool == EditTool.select
                     ? (d) {
                         final p = toPhoto(d.localPosition);
@@ -69,6 +72,9 @@ class _PaintCanvasState extends ConsumerState<PaintCanvas> {
                           setState(() => _trail = [..._trail, d.localPosition])
                     : null,
                 onPanEnd: drawing ? (_) => finish() : null,
+                onPanCancel: drawing
+                    ? () => setState(() => _trail = const [])
+                    : null,
                 child: CustomPaint(
                   foregroundPainter: _TrailPainter(
                     _trail,

@@ -84,14 +84,16 @@ class _ColorSheetState extends ConsumerState<ColorSheet> {
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
     final keyboard = media.viewInsets.bottom;
+    // The sheet's safe area leaves the home indicator to its content.
+    final bottom = keyboard > 0 ? keyboard : media.padding.bottom;
     final height = math.min(
       media.size.height * 0.75,
-      media.size.height - keyboard - media.padding.top - 24,
+      media.size.height - bottom - media.padding.top - 24,
     );
     final saved = ref.watch(savedColorsProvider).value ?? const [];
     final kept = saved.contains(_color);
     return Padding(
-      padding: EdgeInsets.only(bottom: keyboard),
+      padding: EdgeInsets.only(bottom: bottom),
       child: SizedBox(
         height: math.max(160, height),
         child: DefaultTabController(

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wallpaint_core/wallpaint_core.dart';
@@ -21,6 +23,14 @@ class HomePage extends ConsumerStatefulWidget {
 class _HomePageState extends ConsumerState<HomePage> {
   bool _busy = false;
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _recover();
+    });
+  }
+
   /// Loads a work folder, showing [error] if the picture cannot be used.
   Future<void> _open(Future<ProjectDoc?> Function() load, String error) async {
     if (_busy) return;
@@ -41,24 +51,41 @@ class _HomePageState extends ConsumerState<HomePage> {
     await navigator.push(
       MaterialPageRoute<void>(builder: (_) => EditorPage(doc: opened)),
     );
-    if (mounted) ref.invalidate(recentProjectsProvider);
+    if (!mounted) return;
+    // The last change may still be on its way to the disk; opening the work
+    // again before then would bring back the older version.
+    setState(() => _busy = true);
+    await ref.read(saveTrackerProvider).done;
+    if (!mounted) return;
+    setState(() => _busy = false);
+    ref.invalidate(recentProjectsProvider);
   }
+
+  /// Starts a work folder around a newly chosen or taken picture.
+  Future<ProjectDoc> _create(Uint8List picked) async {
+    final io = ref.read(photoIoProvider);
+    final store = ref.read(projectStoreProvider);
+    final image = await io.decode(picked);
+    final id = await store.create(
+      await io.encodePng(image.bytes, image.width, image.height),
+    );
+    return ProjectDoc(
+      id: id,
+      image: image,
+      project: WallProject(width: image.width, height: image.height),
+    );
+  }
+
+  /// Android may close the app while the camera is open.
+  Future<void> _recover() => _open(() async {
+    final lost = await ref.read(photoIoProvider).retrieveLost();
+    return lost == null ? null : _create(lost);
+  }, context.t('Could not open that picture.', '사진을 열지 못했습니다.'));
 
   Future<void> _pick({required bool camera}) => _open(
     () async {
-      final io = ref.read(photoIoProvider);
-      final store = ref.read(projectStoreProvider);
-      final picked = await io.pick(camera: camera);
-      if (picked == null) return null;
-      final image = await io.decode(picked);
-      final id = await store.create(
-        await io.encodePng(image.bytes, image.width, image.height),
-      );
-      return ProjectDoc(
-        id: id,
-        image: image,
-        project: WallProject(width: image.width, height: image.height),
-      );
+      final picked = await ref.read(photoIoProvider).pick(camera: camera);
+      return picked == null ? null : _create(picked);
     },
     camera
         ? context.t(
@@ -68,20 +95,31 @@ class _HomePageState extends ConsumerState<HomePage> {
         : context.t('Could not open that picture.', '사진을 열지 못했습니다.'),
   );
 
-  Future<void> _resume(String id) => _open(() async {
-    final saved = await ref.read(projectStoreProvider).load(id);
-    final image = await ref.read(photoIoProvider).decode(saved.photo);
-    final empty = WallProject(width: image.width, height: image.height);
-    var project = empty;
-    final json = saved.project;
-    if (json != null) {
-      final stored = WallProject.decode(json);
-      if (stored.width == image.width && stored.height == image.height) {
-        project = stored;
+  Future<void> _resume(String id) {
+    final messenger = ScaffoldMessenger.of(context);
+    final damaged = context.t(
+      'The saved areas are damaged. The photo was opened without them.',
+      '저장된 영역이 손상되어 사진만 열었습니다.',
+    );
+    return _open(() async {
+      final saved = await ref.read(projectStoreProvider).load(id);
+      final image = await ref.read(photoIoProvider).decode(saved.photo);
+      final empty = WallProject(width: image.width, height: image.height);
+      var project = empty;
+      final json = saved.project;
+      if (json != null) {
+        try {
+          final stored = WallProject.decode(json);
+          if (stored.width == image.width && stored.height == image.height) {
+            project = stored;
+          }
+        } on FormatException {
+          showMessage(messenger, damaged);
+        }
       }
-    }
-    return ProjectDoc(id: id, image: image, project: project);
-  }, context.t('Could not open this work.', '작업을 열지 못했습니다.'));
+      return ProjectDoc(id: id, image: image, project: project);
+    }, context.t('Could not open this work.', '작업을 열지 못했습니다.'));
+  }
 
   Future<void> _delete(String id) async {
     final sure = await showDialog<bool>(

@@ -54,14 +54,19 @@ class FileProjectStore implements ProjectStore {
       if (!await photo.exists()) continue;
       final project = File('${entry.path}/project.json');
       final preview = File('${entry.path}/preview.png');
-      final newest = await project.exists() ? project : photo;
-      found.add((
-        id: entry.uri.pathSegments.lastWhere((s) => s.isNotEmpty),
-        updatedAt: await newest.lastModified(),
-        preview: await preview.exists()
-            ? await preview.readAsBytes()
-            : await photo.readAsBytes(),
-      ));
+      // One unreadable folder must not hide all the others.
+      try {
+        final newest = await project.exists() ? project : photo;
+        found.add((
+          id: entry.uri.pathSegments.lastWhere((s) => s.isNotEmpty),
+          updatedAt: await newest.lastModified(),
+          preview: await preview.exists()
+              ? await preview.readAsBytes()
+              : await photo.readAsBytes(),
+        ));
+      } on FileSystemException {
+        continue;
+      }
     }
     return found..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
   }
@@ -108,14 +113,27 @@ class FileProjectStore implements ProjectStore {
     try {
       final json = jsonDecode(await file.readAsString());
       return json is List ? json.whereType<String>().toList() : [];
-    } on FormatException {
+    } on Exception {
+      // Damaged text or bytes: start with an empty list.
       return [];
     }
   }
 
+  Future<void> _colorWrite = Future.value();
+
+  // Quick taps must not write the same temporary file at once.
   @override
-  Future<void> saveColors(List<String> colors) async =>
-      _write((await _colorFile()).path, utf8.encode(jsonEncode(colors)));
+  Future<void> saveColors(List<String> colors) {
+    final previous = _colorWrite;
+    return _colorWrite = () async {
+      try {
+        await previous;
+      } on Exception {
+        // The earlier caller has seen it; this list replaces that one.
+      }
+      await _write((await _colorFile()).path, utf8.encode(jsonEncode(colors)));
+    }();
+  }
 }
 
 final projectStoreProvider = Provider<ProjectStore>(

@@ -89,6 +89,13 @@ typedef _Snapshot = ({List<PaintRegion> regions, int? active});
 /// The last automatic selection, so that the range slider can redo it.
 typedef _Tap = ({int x, int y, int region, Mask? base});
 
+/// The newest queued edit, so that home can wait for it to reach the disk.
+class SaveTracker {
+  Future<void> done = Future.value();
+}
+
+final saveTrackerProvider = Provider<SaveTracker>((ref) => SaveTracker());
+
 class EditorController extends Notifier<EditorState> {
   EditorController(this.doc);
 
@@ -105,12 +112,14 @@ class EditorController extends Notifier<EditorState> {
   late ProjectStore _store;
   late Worker _worker;
   late PhotoIo _io;
+  late SaveTracker _tracker;
 
   @override
   EditorState build() {
     _store = ref.watch(projectStoreProvider);
     _worker = ref.watch(workerProvider);
     _io = ref.watch(photoIoProvider);
+    _tracker = ref.watch(saveTrackerProvider);
     final regions = doc.project.regions;
     for (final region in regions) {
       _nextId = math.max(_nextId, int.tryParse(region.id) ?? 0);
@@ -274,7 +283,7 @@ class EditorController extends Notifier<EditorState> {
     // The screen may close while work is queued; it still has to be stored.
     final link = ref.keepAlive();
     state = state.copyWith(busy: true, failed: false);
-    return _queue = _queue.then((_) async {
+    return _tracker.done = _queue = _queue.then((_) async {
       try {
         final before = state;
         final next = await edit(before);
@@ -293,12 +302,16 @@ class EditorController extends Notifier<EditorState> {
           _undo.add((regions: before.regions, active: before.active));
           if (_undo.length > _undoLimit) _undo.removeAt(0);
         }
-        // Tool and slider settings may have moved while this ran.
+        // Tools, sliders and the chosen area may have moved while this ran.
+        final chosen = state.active;
+        final keepChoice =
+            next.active == before.active &&
+            (chosen == null || chosen < next.regions.length);
         state = state.copyWith(
           regions: next.regions,
           pixels: pixels,
-          color: next.color,
-          active: () => next.active,
+          color: keepChoice ? null : next.color,
+          active: keepChoice ? null : () => next.active,
           canUndo: _undo.isNotEmpty,
         );
         if (changed) await _persist(next.regions, pixels);

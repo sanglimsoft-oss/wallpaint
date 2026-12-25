@@ -60,11 +60,14 @@ class _ResultPageState extends ConsumerState<ResultPage> {
       'Allow adding photos in Settings to save.',
       '저장하려면 설정에서 사진 추가를 허용하세요.',
     );
+    // Read before any await: the page may be closed while the file is made.
+    final io = ref.read(photoIoProvider);
     return _run(() async {
       final png = await _png(after, pair: pair);
-      final ok = await ref
-          .read(photoIoProvider)
-          .saveToGallery(png, 'wall-${DateTime.now().millisecondsSinceEpoch}');
+      final ok = await io.saveToGallery(
+        png,
+        'wall-${DateTime.now().millisecondsSinceEpoch}',
+      );
       return ok ? saved : denied;
     });
   }
@@ -129,11 +132,10 @@ class _ResultPageState extends ConsumerState<ResultPage> {
                     ? null
                     : () {
                         final origin = originOf(context);
+                        final io = ref.read(photoIoProvider);
                         _run(() async {
                           final png = await _png(state.pixels, pair: true);
-                          await ref
-                              .read(photoIoProvider)
-                              .sharePng(png, 'wall-colors', origin);
+                          await io.sharePng(png, 'wall-colors', origin);
                           return null;
                         });
                       },
