@@ -4,6 +4,10 @@ Open-source app by SanglimSoft for iOS and Android. 한국어 이름: 벽 색 �
 
 See how a wall would look in another colour, on your own photo. No ads, no account, no network: everything stays on the device.
 
+| Photos | Paint | Compare |
+|---|---|---|
+| <img src="docs/home.png" width="240" alt="Saved photos on the home screen"> | <img src="docs/editor.png" width="240" alt="Wall selected and painted on the photo"> | <img src="docs/result.png" width="240" alt="Before and after comparison with save options"> |
+
 ## Features
 
 - Choose a photo or take one with the system camera
