@@ -17,7 +17,10 @@ dependencies:
   image_picker: ^1.2.4
   path_provider: ^2.1.7
   share_plus: ^13.3.1
-  url_launcher: ^6.3.0
+  sanglimsoft_design:
+    git:
+      url: https://github.com/sanglimsoft-oss/design.git
+      ref: v1.1.0
   wallpaint_core:
     path: packages/wallpaint_core
 
