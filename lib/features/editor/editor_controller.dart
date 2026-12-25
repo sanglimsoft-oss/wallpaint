@@ -236,6 +236,18 @@ class EditorController extends Notifier<EditorState> {
     );
   });
 
+  /// Sets how strongly the active area is painted, in `0..1`.
+  Future<void> setOpacity(double opacity) => _change((s) async {
+    final index = s.active;
+    if (index == null || s.regions[index].opacity == opacity) return s;
+    return s.copyWith(
+      regions: [
+        for (var i = 0; i < s.regions.length; i++)
+          i == index ? s.regions[i].copyWith(opacity: opacity) : s.regions[i],
+      ],
+    );
+  });
+
   Future<void> removeActive() => _change((s) async {
     final index = s.active;
     if (index == null) return s;

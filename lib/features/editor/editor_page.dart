@@ -221,6 +221,12 @@ class _Panel extends ConsumerWidget {
                 '${context.t('Brush size', '붓 크기')} ${(v * 1000).round()}',
             onChanged: controller.setBrushSize,
           ),
+        if (active != null)
+          _Strength(
+            key: ValueKey((active, state.regions[active].opacity)),
+            value: state.regions[active].opacity,
+            onChangeEnd: controller.setOpacity,
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
           child: OutlinedButton(
@@ -257,6 +263,46 @@ class _Panel extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// How strongly the active area is painted; repaints once the drag ends.
+class _Strength extends StatefulWidget {
+  const _Strength({super.key, required this.value, required this.onChangeEnd});
+
+  final double value;
+  final ValueChanged<double> onChangeEnd;
+
+  @override
+  State<_Strength> createState() => _StrengthState();
+}
+
+class _StrengthState extends State<_Strength> {
+  late var _value = widget.value;
+
+  @override
+  Widget build(BuildContext context) {
+    final label =
+        '${context.t('Paint strength', '칠 농도')} ${(_value * 100).round()}%';
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          Flexible(child: Text(label)),
+          Expanded(
+            flex: 2,
+            child: Slider(
+              key: const Key('opacity'),
+              value: _value,
+              min: 0.1,
+              semanticFormatterCallback: (_) => label,
+              onChanged: (v) => setState(() => _value = v),
+              onChangeEnd: widget.onChangeEnd,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
