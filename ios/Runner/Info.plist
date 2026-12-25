@@ -16,6 +16,17 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>ko</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera is used to take a photo of the wall you want to preview.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Used to open the room photo you choose.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Used to save your painted pictures to your photos.</string>
 	<key>CFBundleName</key>
 	<string>wallpaint</string>
 	<key>CFBundlePackageType</key>

@@ -2,7 +2,21 @@
 
 Open-source app by SanglimSoft for iOS and Android. 한국어 이름: 벽 색 미리보기
 
-**Status:** in development. The app screens are not finished yet.
+See how a wall would look in another colour, on your own photo. No ads, no account, no network: everything stays on the device.
+
+## Features
+
+- Choose a photo or take one with the system camera
+- Tap a wall to select the area of similar colour, with a range slider
+- Refine with a brush and eraser, zoom in, undo
+- Several areas, each with its own colour
+- 300-colour generated palette, colour wheel and HEX input
+- Shading and texture are kept when the colour changes
+- Before/after slider; save or share the painted photo or a before-and-after pair
+- Keep a list of colours with HEX and RGB values
+- English and Korean, light and dark themes
+
+Photos are scaled to at most 1600 px on the longer side. Screen colours may differ from real paint.
 
 - `lib/` — the Flutter app
 - `packages/wallpaint_core/` — the logic, in pure Dart
@@ -13,6 +27,8 @@ Open-source app by SanglimSoft for iOS and Android. 한국어 이름: 벽 색 �
 flutter pub get
 flutter run
 ```
+
+iOS 15.0 or later. Tests: `flutter test` in the root and `dart test` in `packages/wallpaint_core`.
 
 ## License
 
