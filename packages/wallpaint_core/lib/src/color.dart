@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 /// An opaque 8-bit sRGB colour.
 final class RgbColor {
@@ -69,11 +70,41 @@ double srgbToLinear(int channel) => _linearTable[channel];
 
 /// Nearest 8-bit sRGB value of a linear light [value], clipped to `0..255`.
 int linearToSrgb(double value) {
-  final v = value.clamp(0.0, 1.0);
+  final v = value.clamp(0.0, 1.0).toDouble();
+  // Looked up, not computed: recolouring asks for every channel of every pixel.
+  var n = _encodeGuess[(v * _encodeSteps).toInt()];
+  while (n < 255 && v >= _encodeFrom[n + 1]) {
+    n++;
+  }
+  return n;
+}
+
+int _encode(double v) {
   final encoded =
       v <= 0.0031308 ? v * 12.92 : 1.055 * math.pow(v, 1 / 2.4) - 0.055;
   return (encoded * 255).round().clamp(0, 255);
 }
+
+/// The smallest linear value that encodes to each 8-bit value.
+final Float64List _encodeFrom = () {
+  final from = Float64List(256);
+  for (var n = 1; n < 256; n++) {
+    var low = from[n - 1], high = 1.0;
+    for (var i = 0; i < 64; i++) {
+      final middle = (low + high) / 2;
+      _encode(middle) >= n ? high = middle : low = middle;
+    }
+    from[n] = high;
+  }
+  return from;
+}();
+
+const _encodeSteps = 4096;
+
+/// The encoded value at the start of each step of the linear range.
+final Uint8List _encodeGuess = Uint8List.fromList([
+  for (var i = 0; i <= _encodeSteps; i++) _encode(i / _encodeSteps),
+]);
 
 // D65 reference white and the sRGB primaries of IEC 61966-2-1.
 const _whiteX = 0.95047;
