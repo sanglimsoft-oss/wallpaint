@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 
 import '../../core/l10n.dart';
 import '../color/color_sheet.dart';
@@ -26,7 +27,21 @@ class EditorPage extends ConsumerWidget {
         );
       }
     });
+    final compare = state.regions.isEmpty || state.busy
+        ? null
+        : () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => ResultPage(doc: doc)));
     return Scaffold(
+      bottomNavigationBar: ActionDock(
+        action: ActionDot(
+          icon: Icons.compare,
+          tooltip: context.t('Compare and save', '비교·저장'),
+          onPressed: compare,
+        ),
+        title: context.t('Compare and save', '비교·저장'),
+        onTap: compare,
+      ),
       appBar: AppBar(
         title: Text(context.t('Paint', '칠하기')),
         actions: [
@@ -34,17 +49,6 @@ class EditorPage extends ConsumerWidget {
             tooltip: context.t('Undo', '되돌리기'),
             icon: const Icon(Icons.undo),
             onPressed: state.canUndo && !state.busy ? controller.undo : null,
-          ),
-          IconButton(
-            tooltip: context.t('Compare and save', '비교·저장'),
-            icon: const Icon(Icons.compare),
-            onPressed: state.regions.isEmpty || state.busy
-                ? null
-                : () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => ResultPage(doc: doc),
-                    ),
-                  ),
           ),
         ],
         bottom: PreferredSize(
@@ -57,7 +61,15 @@ class EditorPage extends ConsumerWidget {
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final canvas = ClipRect(child: PaintCanvas(doc: doc));
+            final canvas = Padding(
+              padding: const EdgeInsets.symmetric(horizontal: SlGap.m),
+              child: Material(
+                color: Theme.of(context).colorScheme.surfaceContainer,
+                borderRadius: slCorners,
+                clipBehavior: Clip.antiAlias,
+                child: PaintCanvas(doc: doc),
+              ),
+            );
             final panel = SingleChildScrollView(child: _Panel(doc: doc));
             if (constraints.maxWidth > constraints.maxHeight) {
               return Row(
@@ -104,7 +116,10 @@ class _Panel extends ConsumerWidget {
         isSelected: state.tool == value,
         style: IconButton.styleFrom(
           backgroundColor: state.tool == value
-              ? Theme.of(context).colorScheme.secondaryContainer
+              ? Theme.of(context).colorScheme.primary
+              : null,
+          foregroundColor: state.tool == value
+              ? Theme.of(context).colorScheme.onPrimary
               : null,
         ),
         icon: Icon(icon),

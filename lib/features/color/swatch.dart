@@ -25,7 +25,7 @@ class Swatch extends StatelessWidget {
     height: size,
     decoration: BoxDecoration(
       color: toColor(color),
-      borderRadius: BorderRadius.circular(6),
+      shape: BoxShape.circle,
       border: Border.all(color: Theme.of(context).colorScheme.outline),
     ),
   );

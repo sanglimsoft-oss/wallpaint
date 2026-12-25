@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 import 'package:wallpaint_core/wallpaint_core.dart';
 
 import '../../core/l10n.dart';
@@ -158,7 +159,7 @@ class _ColorSheetState extends ConsumerState<ColorSheet> {
       child: Container(
         decoration: BoxDecoration(
           color: toColor(color),
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: slCorners,
           border: color == _color
               ? Border.all(
                   color: Theme.of(context).colorScheme.onSurface,

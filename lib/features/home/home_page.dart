@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 import 'package:wallpaint_core/wallpaint_core.dart';
 
 import '../../core/app_info.dart';
@@ -172,6 +173,20 @@ class _HomePageState extends ConsumerState<HomePage> {
               : const SizedBox(height: 4),
         ),
       ),
+      bottomNavigationBar: ActionDock(
+        action: ActionDot(
+          icon: Icons.photo_outlined,
+          tooltip: context.t('New from a photo', '사진으로 새로 만들기'),
+          onPressed: _busy ? null : () => _pick(camera: false),
+        ),
+        title: context.t('Choose photo', '사진 고르기'),
+        onTap: _busy ? null : () => _pick(camera: false),
+        trailing: IconButton(
+          tooltip: context.t('Take photo', '사진 찍기'),
+          icon: const Icon(Icons.photo_camera_outlined),
+          onPressed: _busy ? null : () => _pick(camera: true),
+        ),
+      ),
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -185,18 +200,6 @@ class _HomePageState extends ConsumerState<HomePage> {
                       '내 방 사진의 벽에 새 색을 입혀 보세요.',
                     ),
                     style: theme.textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 16),
-                  FilledButton.icon(
-                    onPressed: _busy ? null : () => _pick(camera: false),
-                    icon: const Icon(Icons.photo_outlined),
-                    label: Text(context.t('Choose photo', '사진 고르기')),
-                  ),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    onPressed: _busy ? null : () => _pick(camera: true),
-                    icon: const Icon(Icons.photo_camera_outlined),
-                    label: Text(context.t('Take photo', '사진 찍기')),
                   ),
                   const SizedBox(height: 24),
                   Text(
@@ -219,8 +222,8 @@ class _HomePageState extends ConsumerState<HomePage> {
               sliver: SliverGrid.builder(
                 gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: 200,
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
+                  mainAxisSpacing: SlGap.s,
+                  crossAxisSpacing: SlGap.s,
                 ),
                 itemCount: recent.length,
                 itemBuilder: (context, i) => _tile(recent[i]),
