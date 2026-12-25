@@ -307,10 +307,12 @@ class EditorController extends Notifier<EditorState> {
         final keepChoice =
             next.active == before.active &&
             (chosen == null || chosen < next.regions.length);
+        // A colour set by this change applies while its area is still chosen.
+        final recolored = next.color != before.color && chosen == before.active;
         state = state.copyWith(
           regions: next.regions,
           pixels: pixels,
-          color: keepChoice ? null : next.color,
+          color: keepChoice && !recolored ? null : next.color,
           active: keepChoice ? null : () => next.active,
           canUndo: _undo.isNotEmpty,
         );
