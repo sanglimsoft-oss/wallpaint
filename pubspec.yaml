@@ -1,0 +1,26 @@
+name: wallpaint
+description: "SanglimSoft: Wall Paint Tester"
+publish_to: 'none'
+version: 1.0.0+1
+repository: https://github.com/sanglimsoft-oss/wallpaint
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.0.0
+  url_launcher: ^6.3.0
+  wallpaint_core:
+    path: packages/wallpaint_core
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
